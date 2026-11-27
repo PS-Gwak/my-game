@@ -13,7 +13,7 @@ window.GACHA_LETTER = {
         "ko": "audio/intro-ko-1.mp3"
       },
       "dur": {
-        "vi": 4.72,
+        "vi": 4.68,
         "ko": 2.95
       }
     },
@@ -66,15 +66,15 @@ window.GACHA_LETTER = {
       }
     },
     {
-      "ko": "뭐가 나와도 환불은 없어. 사랑한다!",
-      "vi": "Trúng gì cũng không được đổi trả. Yêu bạn nhiều!",
+      "ko": "뭐가 나와도 환불은 없어. 행운을 빌어 !",
+      "vi": "Trúng gì cũng không được đổi trả. Chúc bạn may mắn!",
       "audio": {
         "vi": "audio/intro-vi-6.mp3",
         "ko": "audio/intro-ko-6.mp3"
       },
       "dur": {
-        "vi": 3.21,
-        "ko": 2.7
+        "vi": 3.46,
+        "ko": 2.82
       }
     }
   ]

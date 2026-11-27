@@ -19,6 +19,23 @@ button { font-family: inherit; }
     repeating-conic-gradient(from 0deg at 50% 38%, #e5332b 0deg 10deg, #c91f18 10deg 20deg);
   box-shadow: 0 0 60px #000a;
 }
+/* 배경 무늬 시안(11/28 형님: 지금 햇살 무늬가 일장기 · 욱일기를 떠올릴 수 있음) — 주소 ?bg=이름 으로 미리 보기.
+   기본(아무것도 안 붙이면)은 아직 지금 햇살 무늬. 형님이 고르면 기본을 바꾼다. */
+#app.bg-stars { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cpolygon points='32.2,18.2 34.4,29.4 45.8,31.2 35.8,36.8 37.5,48.1 29.1,40.3 18.9,45.5 23.7,35.1 15.6,27.0 27.0,28.3' fill='%23b81a13'/%3E%3Cpolygon points='106.1,13.2 109.5,18.7 115.8,17.5 111.6,22.4 114.7,28.0 108.7,25.5 104.3,30.2 104.9,23.8 99.0,21.1 105.3,19.6' fill='%23b81a13'/%3E%3Cpolygon points='96.8,78.6 98.1,92.9 112.0,96.6 98.8,102.2 99.5,116.5 90.1,105.8 76.7,110.9 84.0,98.6 75.0,87.4 89.0,90.6' fill='%23b81a13'/%3E%3Cpolygon points='25.3,110.5 28.9,114.9 34.3,113.1 31.2,117.9 34.6,122.5 29.1,121.0 25.8,125.7 25.5,120.0 20.0,118.3 25.3,116.2' fill='%23ffdd00' fill-opacity='.55'/%3E%3Cpolygon points='132.5,126.0 133.6,130.2 137.8,130.7 134.2,132.9 135.1,137.1 131.8,134.4 128.1,136.5 129.7,132.5 126.5,129.7 130.8,129.9' fill='%23b81a13'/%3E%3Cpolygon points='64.5,67.7 63.8,71.2 66.9,73.0 63.3,73.5 62.5,77.0 61.0,73.7 57.4,74.0 60.0,71.6 58.7,68.3 61.8,70.0' fill='%23ffdd00' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/150px 150px, #da251d; }
+#app.bg-check {
+  background:
+    linear-gradient(90deg, #8f120c38 50%, transparent 0) 0 0/44px 44px,
+    linear-gradient(#8f120c38 50%, transparent 0) 0 0/44px 44px,
+    #e5332b;
+}
+#app.bg-stripe { background: repeating-linear-gradient(135deg, #e5332b 0 26px, #c91f18 26px 52px); }
+#app.bg-dots {
+  background:
+    radial-gradient(circle, #b81a13 0 30%, transparent 32%) 0 0/26px 26px,
+    radial-gradient(circle, #b81a13 0 30%, transparent 32%) 13px 13px/26px 26px,
+    #e5332b;
+}
+#app.bg-doodle { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg stroke='%23a8160f' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 52 L44 22 L74 52 Z'/%3E%3Cpath d='M10 52 Q44 60 78 52'/%3E%3Cpath d='M44 22 L34 52 M44 22 L54 52'/%3E%3Cg transform='rotate(-18 150 40)'%3E%3Cpath d='M112 40 Q150 18 188 40 Q150 56 112 40 Z'/%3E%3Cpath d='M128 36 l6 -5 M144 33 l6 -5 M160 33 l6 -5'/%3E%3C/g%3E%3Cpath d='M22 132 Q52 168 82 132 Z'/%3E%3Cpath d='M18 132 H86'/%3E%3Cpath d='M40 120 q-6 -8 0 -16 M52 120 q-6 -8 0 -16 M64 120 q-6 -8 0 -16'/%3E%3Cpath d='M70 104 L92 126'/%3E%3Ccircle cx='122' cy='170' r='10'/%3E%3Ccircle cx='172' cy='170' r='10'/%3E%3Cpath d='M122 170 L138 146 H160 L172 170 M138 146 L132 136 M160 146 L166 132 H176'/%3E%3C/g%3E%3Cpolygon points='151.9,93.2 153.2,100.9 160.9,102.5 153.9,106.1 154.8,113.9 149.2,108.3 142.1,111.6 145.6,104.6 140.3,98.8 148.1,100.0' fill='%23a8160f'/%3E%3Cpolygon points='94.4,76.2 96.9,79.8 101.0,78.7 98.4,82.1 100.7,85.8 96.6,84.3 93.8,87.6 94.0,83.3 90.0,81.7 94.1,80.5' fill='%23ffdd00' fill-opacity='.5'/%3E%3C/svg%3E") 0 0/200px 200px, #da251d; }
 main { flex: 1; display: flex; }
 .screen {
   display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center;

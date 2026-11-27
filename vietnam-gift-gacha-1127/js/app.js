@@ -12,6 +12,10 @@
   var bonusMode = ['scratch', 'shell', 'capsule'].indexOf(qs.get('bonus')) >= 0 ? qs.get('bonus') : (CFG.DEFAULT_BONUS || 'scratch');
   var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus|scratch|scratchhalf|scratchdone|shell|shellmix|shellpick|shellopen|shellmiss|shellmiss2 (소리 없이 그 장면으로 바로)
 
+  // 주소 값: ?bg=stars|check|stripe|dots|doodle (배경 무늬 시안 미리 보기, 11/28) — 없으면 지금 햇살 무늬
+  var bgName = qs.get('bg');
+  if (['stars', 'check', 'stripe', 'dots', 'doodle'].indexOf(bgName) >= 0) $('app').classList.add('bg-' + bgName);
+
   var state = { muted: false, who: '', prizes: null, round: 'main', done: { main: false, bonus: false }, busy: false };
   var bgm = null, bgmGain = null, narr = new Audio(), introToken = 0;
 
