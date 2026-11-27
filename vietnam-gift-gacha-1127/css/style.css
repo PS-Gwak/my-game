@@ -244,3 +244,72 @@ body.debug .kk-art, body.debug .congrats, body.debug .big-btn.go { animation: no
   .badge { font-size: 16px; }
   .kk-art { width: min(56vw, 200px); } #s-result.kkwang .congrats { font-size: 70px; }
 }
+
+/* ───── 3판: 표지 소리 켜기 · 복권 긁기 · 삿갓 야바위 ───── */
+.big-btn.sound-btn { font-size: 22px; min-width: 0; padding: 10px 20px; animation: throb .9s ease-in-out infinite; }
+.big-btn.sound-btn.on { animation: none; background: #0a9a8a; color: #fff; box-shadow: 0 4px 0 var(--red-d); }
+body.debug .sound-btn { animation: none; }
+
+/* 복권 긁기 */
+#s-scratch { gap: 10px; }
+.vendor { display: flex; align-items: center; gap: 8px; }
+.vendor svg { width: 112px; filter: drop-shadow(0 6px 5px #0006); }
+.bubble {
+  position: relative; padding: 8px 16px; background: #fff; color: var(--red); border: 4px solid var(--red-d); border-radius: 18px;
+  font-size: 22px; font-weight: 900; line-height: 1.2; transform: rotate(3deg);
+}
+.ticket {
+  width: min(88vw, 340px); background: #fff6d8; color: var(--ink); border: 4px solid var(--red-d); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 10px 0 var(--red-d), 0 18px 24px #0006; transform: rotate(-1.5deg);
+}
+.tk-head {
+  padding: 8px 10px 6px; background: var(--red); color: var(--yel); font-size: 26px; font-weight: 900; letter-spacing: 1px; line-height: 1.1;
+  display: flex; flex-direction: column; border-bottom: 4px dashed #fff6d8;
+}
+.tk-head small { font-size: 18px; color: #fff; letter-spacing: 6px; }
+.tk-win { position: relative; margin: 12px; height: 236px; border: 4px solid var(--red-d); border-radius: 10px; overflow: hidden; background: #fff; }
+.tk-under { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
+.tk-under img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; }
+.tk-under .nm { font-size: 20px; font-weight: 900; line-height: 1.15; color: var(--red-d); word-break: keep-all; }
+.tk-under .kk-big { font-size: 96px; font-weight: 900; line-height: 1; color: var(--red); transform: rotate(-6deg); }
+.tk-under .kk-sub { font-size: 24px; font-weight: 900; color: var(--red-d); }
+#sc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .6s; }
+#sc-canvas.gone { opacity: 0; pointer-events: none; }
+.tk-foot { display: flex; justify-content: space-between; padding: 0 14px 10px; font-size: 18px; font-weight: 900; color: var(--red); }
+.hint2 { font-size: 32px; font-weight: 900; color: var(--yel); text-shadow: 0 4px 0 var(--red-d); animation: throb .8s ease-in-out infinite; }
+body.debug .hint2 { animation: none; }
+
+/* 삿갓 야바위 */
+#s-shell { gap: 12px; }
+#sh-title { font-size: 44px; min-height: 54px; }
+.sh-table {
+  position: relative; width: 336px; max-width: 92vw; height: 250px; margin-top: 10px;
+  background: linear-gradient(#0000 0 62%, #0a9a8a 62% 100%); border-bottom: 8px solid var(--red-d); border-radius: 0 0 22px 22px;
+}
+.hat { position: absolute; bottom: 34px; width: 108px; height: 150px; padding: 0; border: 0; background: none; cursor: pointer; left: 0; }
+.hat .hat-top { position: absolute; left: 0; bottom: 0; width: 108px; height: 72px; z-index: 2; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(0 6px 4px #0006); }
+.hat.up .hat-top { transform: translateY(-74px) rotate(-14deg); }
+.hat .under { position: absolute; left: 0; right: 0; bottom: 2px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.hat .under svg { width: 54px; height: 54px; display: none; }
+.hat .under .tung { display: none; font-style: normal; font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 var(--red-d); }
+.hat.has .under svg { display: block; }
+.hat.empty .under .tung { display: block; }
+.hat.arc-up { animation: arc-up var(--d, .3s) ease-in-out; z-index: 3; }
+.hat.arc-down { animation: arc-down var(--d, .3s) ease-in-out; }
+@keyframes arc-up { 50% { transform: translateY(-34px) scale(1.06); } }
+@keyframes arc-down { 50% { transform: translateY(22px) scale(.94); } }
+.sh-table.pick .hat .hat-top { animation: hat-wig .7s ease-in-out infinite; }
+.sh-table.pick .hat:nth-child(2) .hat-top { animation-delay: -.23s; }
+.sh-table.pick .hat:nth-child(3) .hat-top { animation-delay: -.46s; }
+.sh-table.pick .hat.up .hat-top, body.debug .sh-table.pick .hat .hat-top { animation: none; }
+@keyframes hat-wig { 50% { transform: translateY(-7px) rotate(3deg); } }
+.sh-woosh { position: absolute; left: 0; right: 0; top: 6px; font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 var(--red-d); transform: rotate(-5deg); }
+#btn-shuffle[hidden] { display: none; }
+
+@media (max-height: 700px) {
+  .emoji-row { display: none; }
+  .vendor svg { width: 80px; } .bubble { font-size: 18px; }
+  .tk-win { height: 170px; margin: 8px; } .tk-head { font-size: 21px; } .hint2 { font-size: 24px; }
+  .sh-table { height: 210px; } #sh-title { font-size: 34px; }
+}
+body.debug #sc-canvas { transition: none; }

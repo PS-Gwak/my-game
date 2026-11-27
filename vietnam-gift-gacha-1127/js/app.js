@@ -8,7 +8,9 @@
   // 주소 값: ?intro=vi (베트남어 소리 + 한국어 자막) / ?intro=ko (한국어 소리 + 베트남어 자막)
   var introLang = qs.get('intro') === 'ko' ? 'ko' : qs.get('intro') === 'vi' ? 'vi' : CFG.DEFAULT_INTRO;
   var subLang = introLang === 'vi' ? 'ko' : 'vi';
-  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus (소리 없이 그 장면으로 바로)
+  // 주소 값: ?bonus=scratch (복권 긁기) / ?bonus=shell (삿갓 야바위) / ?bonus=capsule (작은 노란 캡슐 기계)
+  var bonusMode = ['scratch', 'shell', 'capsule'].indexOf(qs.get('bonus')) >= 0 ? qs.get('bonus') : (CFG.DEFAULT_BONUS || 'scratch');
+  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus|scratch|scratchhalf|scratchdone|shell|shellmix|shellpick|shellopen (소리 없이 그 장면으로 바로)
 
   var state = { muted: false, who: '', prizes: null, round: 'main', done: { main: false, bonus: false }, busy: false };
   var bgm = null, bgmGain = null, narr = new Audio(), introToken = 0;
@@ -89,6 +91,11 @@
     var b = $('btn-intro'); b.textContent = '다음 ▶'; b.classList.add('ghost'); b.classList.remove('go');
     setTimeout(function () { playLine(0, token); }, 700);
   }
+  // 표지의 「소리 켜기」: 누르는 순간부터 음악이 흐르고, 「시작」을 눌러도 처음부터 다시 틀지 않는다(startBgm 은 한 번만 켠다).
+  $('btn-sound').addEventListener('click', function () {
+    SFX.unlock(); if (state.muted) setMuted(false); SFX.tap(); startBgm();
+    var b = $('btn-sound'); b.textContent = '🎵 소리 켜짐!'; b.classList.add('on');
+  });
   $('btn-start').addEventListener('click', function () {
     SFX.unlock(); SFX.tap(); startBgm(); startIntro();
   });
@@ -218,9 +225,142 @@
   }
   $('btn-bonus').addEventListener('click', function () {
     SFX.tap();
-    if (state.done.bonus) showResult('bonus', false, false); else enterMachine('bonus');
+    if (state.done.bonus) showResult('bonus', false, false);
+    else if (bonusMode === 'scratch') enterScratch();
+    else if (bonusMode === 'shell') enterShell();
+    else enterMachine('bonus');
   });
   $('btn-back').addEventListener('click', function () { SFX.tap(); showResult('main', false, false); });
+
+  // ───────── ⑥ 보너스 A: 복권 긁기 ─────────
+  // 비유: 결과 그림 위에 은박 도화지(canvas)를 덮어 두고, 손가락이 지나간 자리만 지우개로 지운다.
+  var SC = { ctx: null, w: 0, h: 0, down: false, last: null, done: false, lastSfx: 0, lastCheck: 0, LIMIT: 0.56 };
+  function paintFoil() {
+    var c = $('sc-canvas'), r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    SC.w = Math.max(1, Math.round(r.width)); SC.h = Math.max(1, Math.round(r.height));
+    c.width = SC.w * dpr; c.height = SC.h * dpr;
+    var g = SC.ctx = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    var grad = g.createLinearGradient(0, 0, SC.w, SC.h);
+    grad.addColorStop(0, '#d9d9d9'); grad.addColorStop(0.5, '#a7a7a7'); grad.addColorStop(1, '#cfcfcf');
+    g.fillStyle = grad; g.fillRect(0, 0, SC.w, SC.h);
+    g.strokeStyle = '#ffffff55'; g.lineWidth = 6;
+    for (var x = -SC.h; x < SC.w; x += 26) { g.beginPath(); g.moveTo(x, SC.h); g.lineTo(x + SC.h, 0); g.stroke(); }
+    g.fillStyle = '#6d6d6d'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 46px -apple-system, "Apple SD Gothic Neo", sans-serif'; g.fillText('긁어요!', SC.w / 2, SC.h / 2 - 22);
+    g.font = '900 26px -apple-system, "Apple SD Gothic Neo", sans-serif'; g.fillText('★ CÀO ĐI! ★', SC.w / 2, SC.h / 2 + 30);
+  }
+  function scratchedRatio() {
+    var c = $('sc-canvas'), d = SC.ctx.getImageData(0, 0, c.width, c.height).data, n = 0, clear = 0;
+    for (var i = 3; i < d.length; i += 4 * 23) { n++; if (d[i] < 40) clear++; }   // 23칸마다 한 점씩만 본다(빠르게)
+    return clear / n;
+  }
+  function scratchAt(x, y) {
+    var g = SC.ctx; g.globalCompositeOperation = 'destination-out';
+    g.lineWidth = 46; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(SC.last ? SC.last.x : x, SC.last ? SC.last.y : y); g.lineTo(x + 0.01, y + 0.01); g.stroke();
+    SC.last = { x: x, y: y };
+  }
+  function checkScratch(force) {
+    var now = Date.now(); if (SC.done || (!force && now - SC.lastCheck < 140)) return;
+    SC.lastCheck = now;
+    if (scratchedRatio() >= SC.LIMIT) finishScratch();
+  }
+  function finishScratch() {
+    if (SC.done) return; SC.done = true; SC.down = false;
+    $('sc-canvas').classList.add('gone'); $('sc-hint').textContent = state.prizes.bonus.kkwang ? '어…?' : '오오오!!';
+    if (!state.prizes.bonus.kkwang) SFX.pop();
+    setTimeout(function () { state.done.bonus = true; showResult('bonus', false, true); }, 1300);
+  }
+  function scPos(e) { var r = $('sc-canvas').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  $('sc-canvas').addEventListener('pointerdown', function (e) {
+    if (SC.done) return; e.preventDefault(); SC.down = true; SC.last = null;
+    try { this.setPointerCapture(e.pointerId); } catch (err) {}
+    var p = scPos(e); scratchAt(p.x, p.y); SFX.scratch();
+  });
+  $('sc-canvas').addEventListener('pointermove', function (e) {
+    if (!SC.down || SC.done) return; e.preventDefault();
+    var p = scPos(e); scratchAt(p.x, p.y);
+    var now = Date.now(); if (now - SC.lastSfx > 70) { SC.lastSfx = now; SFX.scratch(); }
+    checkScratch(false);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    $('sc-canvas').addEventListener(ev, function () { if (SC.down) { SC.down = false; SC.last = null; checkScratch(true); } });
+  });
+  function enterScratch() {
+    var prize = state.prizes.bonus, under = $('sc-under');
+    FX.stop(); state.round = 'bonus';
+    $('sc-who').textContent = state.who;
+    under.innerHTML = prize.kkwang ? '<p class="kk-big">꽝!</p><p class="kk-sub">Cảm ơn! 고마워~</p>' : '<img alt=""><p class="nm"></p>';
+    if (!prize.kkwang) { under.querySelector('img').src = prize.img; under.querySelector('.nm').textContent = prize.name; }
+    SC.done = false; SC.down = false; SC.last = null;
+    $('sc-canvas').classList.remove('gone'); $('sc-hint').textContent = '👆 문질러 긁어요!';
+    show('s-scratch'); paintFoil();
+  }
+
+  // ───────── ⑦ 보너스 B: 논라(삿갓) 야바위 ─────────
+  // 어느 삿갓을 골라도 미리 정해 둔 결과가 나온다(고른 삿갓 밑에 선물이 있거나, 꽝이면 텅 비어 있다).
+  var SH = { slots: [0, 1, 2], busy: false, pick: false, GAP: 114 };
+  function hats() { return Array.prototype.slice.call(document.querySelectorAll('#sh-table .hat')); }
+  function placeHats(ms) {
+    hats().forEach(function (h) {
+      h.style.transition = ms ? 'left ' + ms + 'ms ease-in-out' : 'none';
+      h.style.left = SH.slots.indexOf(+h.dataset.i) * SH.GAP + 'px';
+    });
+  }
+  function enterShell() {
+    FX.stop(); state.round = 'bonus';
+    SH.slots = [0, 1, 2]; SH.busy = false; SH.pick = false;
+    hats().forEach(function (h) { h.className = 'hat'; });
+    $('sh-table').classList.remove('pick');
+    var w = $('sh-table').querySelector('.sh-woosh'); if (w) w.remove();
+    placeHats(0);
+    hats()[1].classList.add('has', 'up');          // 가운데 삿갓 밑에 선물이 있는 걸 먼저 보여 준다
+    $('sh-title').textContent = '잘 봐요!';
+    $('btn-shuffle').hidden = false; $('btn-shuffle').disabled = false;
+    show('s-shell');
+  }
+  function shuffleHats() {
+    if (SH.busy || SH.pick) return;
+    SH.busy = true; $('btn-shuffle').disabled = true; SFX.tap();
+    var mid = hats()[1]; mid.classList.remove('up');
+    setTimeout(function () { mid.classList.remove('has'); $('btn-shuffle').hidden = true; $('sh-title').textContent = '휙휙휙!'; swap(0, -1); }, 420);
+    var TOTAL = 9;
+    function swap(k, prev) {
+      if (k >= TOTAL) { askPick(); return; }
+      var a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
+      if (a + b === prev) { b = 3 - a - b; }       // 같은 짝을 연달아 바꾸지 않는다
+      var d = Math.max(170, 440 - k * 36);         // 갈수록 빨라진다
+      var ha = hats()[SH.slots[a]], hb = hats()[SH.slots[b]];
+      var t = SH.slots[a]; SH.slots[a] = SH.slots[b]; SH.slots[b] = t;
+      [ha, hb].forEach(function (h, i) {
+        h.classList.remove('arc-up', 'arc-down'); void h.offsetWidth;
+        h.style.setProperty('--d', d + 'ms'); h.classList.add(i ? 'arc-down' : 'arc-up');
+      });
+      placeHats(d); SFX.whoosh(k);
+      setTimeout(function () { swap(k + 1, a + b); }, d + 40);
+    }
+  }
+  function askPick() {
+    SH.busy = false; SH.pick = true;
+    hats().forEach(function (h) { h.classList.remove('arc-up', 'arc-down'); });
+    $('sh-title').textContent = '어디 있게? 👇'; $('sh-table').classList.add('pick'); SFX.ask();
+  }
+  function pickHat(h) {
+    if (!SH.pick) return;
+    SH.pick = false;
+    var kk = state.prizes.bonus.kkwang;
+    h.classList.add(kk ? 'empty' : 'has', 'up');
+    $('sh-title').textContent = kk ? '어…? 텅?!' : '찾았다!!';
+    if (!kk) SFX.pop(); else SFX.thunk();
+    if (debug === 'shellopen') return;   // 검사 사진용: 삿갓을 든 모습에서 멈춘다
+    setTimeout(function () { state.done.bonus = true; showResult('bonus', false, true); }, 1300);
+  }
+  $('btn-shuffle').addEventListener('click', shuffleHats);
+  hats().forEach(function (h) { h.addEventListener('click', function () { pickHat(h); }); });
+
+  // 검사 도구(tools/touchtest.js)가 음악 상태를 들여다보는 창구. 화면 동작에는 쓰지 않는다.
+  window.__gacha = { bgm: function () { return bgm; }, bonusMode: bonusMode };
 
   // ───────── 시작 ─────────
   if (debug) { SFX.disable(); document.body.classList.add('debug'); }
@@ -240,6 +380,23 @@
     else if (debug === 'result') { show('s-form'); if (submitName()) { state.done.main = true; showResult('main', true, false); } }
     else if (debug === 'bonusmachine') { show('s-form'); if (submitName()) enterMachine('bonus'); }
     else if (debug === 'bonusdrop') { show('s-form'); if (submitName()) { enterMachine('bonus'); dropCapsule(true); } }
+    else if (debug === 'scratch') { show('s-form'); if (submitName()) enterScratch(); }
+    else if (debug === 'scratchhalf') {   // 반쯤 긁은 모습(한계 비율 아래)
+      show('s-form');
+      if (submitName()) { enterScratch(); for (var yy = 30; yy < SC.h * 0.52; yy += 34) { SC.last = null; for (var xx = 24; xx < SC.w - 20; xx += 10) scratchAt(xx, yy + Math.sin(xx / 22) * 9); } SC.last = null; }
+    }
+    else if (debug === 'scratchdone') { show('s-form'); if (submitName()) { enterScratch(); SC.done = true; $('sc-canvas').classList.add('gone'); $('sc-hint').textContent = state.prizes.bonus.kkwang ? '어…?' : '오오오!!'; } }
+    else if (debug === 'shell') { show('s-form'); if (submitName()) enterShell(); }
+    else if (debug === 'shellmix') {      // 섞는 중의 한 순간(멈춘 그림)
+      show('s-form');
+      if (submitName()) {
+        enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; $('sh-title').textContent = '휙휙휙!';
+        hats()[0].style.left = '70px'; hats()[0].style.transform = 'translateY(-34px) scale(1.06)';
+        hats()[1].style.left = '44px'; hats()[1].style.transform = 'translateY(22px) scale(.94)';
+      }
+    }
+    else if (debug === 'shellpick') { show('s-form'); if (submitName()) { enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; askPick(); } }
+    else if (debug === 'shellopen') { show('s-form'); if (submitName()) { enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; SH.pick = true; pickHat(hats()[+(qs.get('hat') || 2)]); } }
     else if (debug === 'bonus') { show('s-form'); if (submitName()) { state.done.main = state.done.bonus = true; showResult('bonus', true, false); } }
   }
 })();

@@ -107,6 +107,28 @@
       noise(t, 0.5, 0.35, 700 + Math.random() * 900, 0.5);
     },
 
+    // 복권 긁는 「사각」 (문지르는 동안 짧게 여러 번)
+    scratch: function () {
+      if (!ensure()) return;
+      noise(ctx.currentTime + 0.005, 0.07, 0.28, 3200 + Math.random() * 2600, 2.5);
+    },
+
+    // 삿갓 섞는 「휙」 — step 이 커질수록 높고 짧아진다(점점 빨라지는 느낌)
+    whoosh: function (step) {
+      if (!ensure()) return;
+      var t = ctx.currentTime + 0.005, f = 500 + step * 130, d = Math.max(0.09, 0.22 - step * 0.015);
+      noise(t, d, 0.5, f * 2, 1.2);
+      tone('triangle', f, f * 1.7, t, d, 0.12);
+    },
+
+    // 「어디 있게?」 물음표 두 음
+    ask: function () {
+      if (!ensure()) return;
+      var t = ctx.currentTime + 0.01;
+      tone('square', 440, 440, t, 0.12, 0.14, 2500);
+      tone('square', 660, 700, t + 0.16, 0.26, 0.14, 2500);
+    },
+
     // 꽝일 때 「뿌~ 뿌~ 뿌우우」 (힘 빠지는 나팔)
     womp: function () {
       if (!ensure()) return;

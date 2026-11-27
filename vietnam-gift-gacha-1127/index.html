@@ -46,6 +46,7 @@
         <svg class="c3"><use href="#cap"/></svg>
       </div>
       <div class="emoji-row">🛵 🍜 🥖 🌴 🛵</div>
+      <button id="btn-sound" class="big-btn ghost sound-btn" type="button">🔊 톡 눌러 소리 켜기</button>
       <button id="btn-start" class="big-btn" type="button">시작<small>BẮT ĐẦU</small></button>
     </section>
 
@@ -143,6 +144,55 @@
       <p id="prize-owner" class="prize-owner"></p>
       <button id="btn-bonus" class="big-btn go" type="button">🎁 보너스 뽑기!</button>
       <button id="btn-back" class="big-btn ghost" type="button" hidden>◀ 메인 선물 보기</button>
+    </section>
+
+    <!-- ⑥ 보너스 A: 복권 긁기 (Vé số) — 그림 · 글은 전부 지어낸 것 -->
+    <section id="s-scratch" class="screen">
+      <h2><b id="sc-who"></b> 님의 복권</h2>
+      <div class="vendor">
+        <svg viewBox="0 0 150 120" aria-hidden="true">
+          <g transform="rotate(-18 112 84)"><rect x="92" y="52" width="34" height="50" rx="3" fill="#fff6d8" stroke="#7d0f0b" stroke-width="3"/><rect x="92" y="52" width="34" height="13" fill="#DA251D"/></g>
+          <g transform="rotate(4 118 84)"><rect x="102" y="50" width="34" height="50" rx="3" fill="#fff6d8" stroke="#7d0f0b" stroke-width="3"/><rect x="102" y="50" width="34" height="13" fill="#0a9a8a"/></g>
+          <g transform="rotate(24 124 84)"><rect x="110" y="52" width="34" height="50" rx="3" fill="#fff6d8" stroke="#7d0f0b" stroke-width="3"/><rect x="110" y="52" width="34" height="13" fill="#FFDD00"/></g>
+          <circle cx="56" cy="74" r="36" fill="#ffe2bd" stroke="#7d0f0b" stroke-width="4"/>
+          <polygon points="56,6 112,50 0,50" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M56 6 L38 50 M56 6 L74 50" stroke="#8a6a2a" stroke-width="2"/>
+          <circle cx="43" cy="72" r="4.5" fill="#7d0f0b"/><circle cx="69" cy="72" r="4.5" fill="#7d0f0b"/>
+          <path d="M40 86 q16 16 32 0 Z" fill="#7d0f0b"/>
+          <circle cx="104" cy="96" r="11" fill="#ffe2bd" stroke="#7d0f0b" stroke-width="4"/>
+        </svg>
+        <p class="bubble">Vé số đây!<br>복권이요~</p>
+      </div>
+      <div class="ticket">
+        <div class="tk-head">VÉ SỐ MAY MẮN<small>행운 복권</small></div>
+        <div class="tk-win">
+          <div id="sc-under" class="tk-under"></div>
+          <canvas id="sc-canvas"></canvas>
+        </div>
+        <div class="tk-foot"><span>No. 27-11-2026</span><span>★ 0 ₫ ★</span></div>
+      </div>
+      <p id="sc-hint" class="hint2">👆 문질러 긁어요!</p>
+    </section>
+
+    <!-- ⑦ 보너스 B: 논라(삿갓) 야바위 -->
+    <section id="s-shell" class="screen">
+      <p class="vi-title">Ở ĐÂU NHỈ?</p>
+      <h2 id="sh-title">잘 봐요!</h2>
+      <div id="sh-table" class="sh-table">
+        <button class="hat" type="button" data-i="0" aria-label="삿갓 1">
+          <span class="under"><svg><use href="#cap-y"/></svg><i class="tung">텅~</i></span>
+          <svg class="hat-top" viewBox="0 0 120 80"><polygon points="60,5 117,68 3,68" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/><path d="M60 5 L38 68 M60 5 L82 68 M60 5 L20 68 M60 5 L100 68" stroke="#8a6a2a" stroke-width="1.6"/><ellipse cx="60" cy="68" rx="57" ry="8" fill="#d9b876" stroke="#8a6a2a" stroke-width="4"/></svg>
+        </button>
+        <button class="hat" type="button" data-i="1" aria-label="삿갓 2">
+          <span class="under"><svg><use href="#cap-y"/></svg><i class="tung">텅~</i></span>
+          <svg class="hat-top" viewBox="0 0 120 80"><polygon points="60,5 117,68 3,68" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/><path d="M60 5 L38 68 M60 5 L82 68 M60 5 L20 68 M60 5 L100 68" stroke="#8a6a2a" stroke-width="1.6"/><ellipse cx="60" cy="68" rx="57" ry="8" fill="#d9b876" stroke="#8a6a2a" stroke-width="4"/></svg>
+        </button>
+        <button class="hat" type="button" data-i="2" aria-label="삿갓 3">
+          <span class="under"><svg><use href="#cap-y"/></svg><i class="tung">텅~</i></span>
+          <svg class="hat-top" viewBox="0 0 120 80"><polygon points="60,5 117,68 3,68" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/><path d="M60 5 L38 68 M60 5 L82 68 M60 5 L20 68 M60 5 L100 68" stroke="#8a6a2a" stroke-width="1.6"/><ellipse cx="60" cy="68" rx="57" ry="8" fill="#d9b876" stroke="#8a6a2a" stroke-width="4"/></svg>
+        </button>
+      </div>
+      <button id="btn-shuffle" class="big-btn" type="button">섞어! 🌀</button>
     </section>
   </main>
 
