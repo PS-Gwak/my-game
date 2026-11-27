@@ -62,10 +62,11 @@
     $('intro-sub').textContent = line[subLang];              // 자막(다른 나라 말)
     $('intro-dots').querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k <= i); });
   }
+  var curLine = -1, introDone = false;   // 11/27 형님: 「건너뛰기」 대신 「다음」 — 한 줄씩만 넘김
   function playLine(i, token) {
     if (token !== introToken) return;
     if (i >= LETTER.lines.length) { endIntro(); return; }
-    showLine(i);
+    curLine = i; showLine(i);
     var line = LETTER.lines[i], moved = false;
     function next() {
       if (moved || token !== introToken) return;
@@ -78,19 +79,26 @@
     setTimeout(next, line.dur[introLang] * 1000 + 1400);
   }
   function endIntro() {
+    introDone = true; narr.onended = null;
     bgmVolume(CFG.BGM_VOLUME);
     var b = $('btn-intro'); b.textContent = '선물 뽑으러 가기 👉'; b.classList.remove('ghost'); b.classList.add('go');
   }
   function startIntro() {
     show('s-intro'); bgmVolume(CFG.BGM_VOLUME_TALK);
-    introToken++; var token = introToken;
+    introToken++; var token = introToken; curLine = -1; introDone = false;
+    var b = $('btn-intro'); b.textContent = '다음 ▶'; b.classList.add('ghost'); b.classList.remove('go');
     setTimeout(function () { playLine(0, token); }, 700);
   }
   $('btn-start').addEventListener('click', function () {
     SFX.unlock(); SFX.tap(); startBgm(); startIntro();
   });
   $('btn-intro').addEventListener('click', function () {
-    introToken++; narr.pause(); SFX.tap(); bgmVolume(CFG.BGM_VOLUME);
+    SFX.tap();
+    if (!introDone) {   // 아직 편지 중: 지금 줄을 끊고 다음 한 줄만(마지막 줄 다음이면 끝 화면)
+      introToken++; narr.onended = null; narr.pause(); var token = introToken;
+      playLine(curLine + 1, token); return;
+    }
+    introToken++; narr.pause(); bgmVolume(CFG.BGM_VOLUME);
     show('s-form'); setTimeout(function () { $('in-sung').focus(); }, 50);
   });
 
