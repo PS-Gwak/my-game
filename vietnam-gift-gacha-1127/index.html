@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DA251D">
+<title>베트남 기념품 뽑기 · GACHA VIỆT NAM</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 여러 곳에서 다시 쓰는 그림 조각: 베트남 국기 캡슐(빨강 바탕 + 노란 별) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cap" viewBox="-26 -26 52 52">
+      <circle r="24" fill="#DA251D" stroke="#7d0f0b" stroke-width="2.5"/>
+      <path d="M-24 0 A24 24 0 0 0 24 0 Z" fill="#b81a14"/>
+      <path d="M-24 0 Q0 7 24 0" fill="none" stroke="#7d0f0b" stroke-width="1.6"/>
+      <polygon fill="#FFDD00" stroke="#c98a00" stroke-width=".6" transform="scale(1.25)"
+        points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"/>
+      <ellipse cx="-9" cy="-13" rx="7" ry="4" fill="#fff" opacity=".45" transform="rotate(-30 -9 -13)"/>
+    </symbol>
+    <symbol id="cap-y" viewBox="-26 -26 52 52">
+      <circle r="24" fill="#FFDD00" stroke="#a87200" stroke-width="2.5"/>
+      <path d="M-24 0 A24 24 0 0 0 24 0 Z" fill="#f0c400"/>
+      <path d="M-24 0 Q0 7 24 0" fill="none" stroke="#a87200" stroke-width="1.6"/>
+      <polygon fill="#DA251D" transform="scale(1.25)"
+        points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"/>
+      <ellipse cx="-9" cy="-13" rx="7" ry="4" fill="#fff" opacity=".6" transform="rotate(-30 -9 -13)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <button id="mute" type="button" aria-label="소리 켬/끔">🔊</button>
+
+  <main>
+    <!-- ① 표지: 「시작」을 눌러야 소리를 틀 수 있다 (폰의 규칙) -->
+    <section id="s-cover" class="screen on">
+      <div class="ribbon">★ HÀNG VIỆT NAM CHẤT LƯỢNG CAO ★</div>
+      <p class="vi-title">XỔ SỐ QUÀ TẶNG</p>
+      <h1>베트남 기념품<br><span>운명의 뽑기</span></h1>
+      <div class="cover-caps">
+        <svg class="c1"><use href="#cap"/></svg>
+        <svg class="c2"><use href="#cap-y"/></svg>
+        <svg class="c3"><use href="#cap"/></svg>
+      </div>
+      <div class="emoji-row">🛵 🍜 🥖 🌴 🛵</div>
+      <button id="btn-start" class="big-btn" type="button">시작<small>BẮT ĐẦU</small></button>
+    </section>
+
+    <!-- ② 인트로: 사진 + 인사 + 편지(나레이션 + 자막) -->
+    <section id="s-intro" class="screen">
+      <div class="polaroid">
+        <div id="host-photo" class="photo-slot"><span>형님<br>사진 자리</span></div>
+        <div class="polaroid-cap">from. VIỆT NAM 🇻🇳</div>
+      </div>
+      <p id="intro-hello" class="hello">XIN CHÀO!</p>
+      <p id="intro-talk" class="talk"></p>
+      <p id="intro-sub" class="sub"></p>
+      <div id="intro-dots" class="dots"></div>
+      <button id="btn-intro" class="big-btn ghost" type="button">건너뛰기 ▶▶</button>
+    </section>
+
+    <!-- ③ 이름 쓰기 -->
+    <section id="s-form" class="screen">
+      <p class="vi-title">TÊN BẠN LÀ GÌ?</p>
+      <h2>이름을 써 주세요</h2>
+      <form id="name-form" class="card" autocomplete="off">
+        <label><span>성 <i>Họ</i></span>
+          <input id="in-sung" type="text" inputmode="text" maxlength="10" placeholder="김" enterkeyhint="next"></label>
+        <label><span>이름 <i>Tên</i></span>
+          <input id="in-name" type="text" inputmode="text" maxlength="20" placeholder="민수" enterkeyhint="go"></label>
+        <button class="big-btn" type="submit">뽑으러 가기 👉</button>
+      </form>
+      <div id="form-err" class="err" hidden>🙅 명단에 없어요<small>KHÔNG CÓ TÊN!</small></div>
+    </section>
+
+    <!-- ④ 가차 기계 -->
+    <section id="s-machine" class="screen">
+      <h2 id="machine-title"><b></b> 님 차례!</h2>
+      <svg id="machine" viewBox="0 0 320 452" role="img" aria-label="가차 기계">
+        <!-- 삿갓(논라) 지붕 + 간판 -->
+        <polygon points="160,2 232,40 88,40" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M160 2 L136 40 M160 2 L184 40 M160 2 L112 40 M160 2 L208 40" stroke="#8a6a2a" stroke-width="1.5"/>
+        <rect x="26" y="38" width="268" height="40" rx="10" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
+        <text x="160" y="67" text-anchor="middle" class="sign">GACHA VIỆT NAM</text>
+        <!-- 유리 통 -->
+        <rect x="30" y="78" width="260" height="196" rx="22" fill="#7d0f0b"/>
+        <rect x="40" y="86" width="240" height="180" rx="16" fill="#d9f4ff"/>
+        <g id="caps"></g>
+        <path d="M54 100 Q54 96 60 96 L120 96 L70 250 L54 250 Z" fill="#fff" opacity=".35"/>
+        <!-- 몸통 -->
+        <rect x="18" y="270" width="284" height="160" rx="18" fill="#DA251D" stroke="#7d0f0b" stroke-width="4"/>
+        <rect x="18" y="270" width="284" height="18" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
+        <text x="160" y="418" text-anchor="middle" class="price">0 ₫ · MIỄN PHÍ · 공짜</text>
+        <!-- 손잡이 -->
+        <g id="handle">
+          <circle cx="92" cy="352" r="44" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
+          <rect x="78" y="312" width="28" height="80" rx="12" fill="#fff" stroke="#7d0f0b" stroke-width="4"/>
+          <circle cx="92" cy="352" r="7" fill="#7d0f0b"/>
+        </g>
+        <!-- 출구 -->
+        <rect id="chute" x="186" y="316" width="96" height="78" rx="16" fill="#3a0605" stroke="#7d0f0b" stroke-width="4"/>
+        <path d="M186 376 h96 v6 a16 16 0 0 1 -16 16 h-64 a16 16 0 0 1 -16 -16 Z" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
+        <!-- 다리 -->
+        <rect x="44" y="430" width="34" height="20" rx="5" fill="#7d0f0b"/>
+        <rect x="242" y="430" width="34" height="20" rx="5" fill="#7d0f0b"/>
+      </svg>
+      <button id="btn-crank" class="big-btn" type="button">돌려 돌려! 🛵</button>
+    </section>
+
+    <!-- ⑤ 결과 -->
+    <section id="s-result" class="screen">
+      <p class="congrats">Chúc mừng!</p>
+      <p class="congrats-ko">축하합니다!</p>
+      <div class="prize-card">
+        <img id="prize-img" alt="">
+        <div class="stamp">ĐÃ BỐC<br>뽑기 완료</div>
+      </div>
+      <p id="prize-name" class="prize-name"></p>
+      <p id="prize-owner" class="prize-owner"></p>
+    </section>
+  </main>
+
+  <footer>"Shenyang" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/</footer>
+</div>
+
+<!-- 캡슐이 떨어져 나오는 무대 (기계 화면 위에 덮인다) -->
+<div id="drop" hidden>
+  <div class="dim"></div>
+  <div class="horn"><span>빵빵!</span><small>BÍP BÍP!</small></div>
+  <div class="bike">🛵</div>
+  <div id="dropcap">
+    <div class="wig">
+      <svg class="half top"><use href="#cap"/></svg>
+      <svg class="half bot"><use href="#cap"/></svg>
+    </div>
+  </div>
+  <p class="hint">👆 캡슐을 톡!</p>
+  <div class="flash"></div>
+</div>
+<canvas id="fx"></canvas>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/letter.js"></script>
+<script src="js/lookup.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
