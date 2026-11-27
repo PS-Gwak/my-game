@@ -5,7 +5,7 @@ window.GACHA_CONFIG = {
   BGM_VOLUME: 0.45,        // 평소 음악 크기 (0~1)
   BGM_VOLUME_TALK: 0.14,   // 나레이션이 나올 때 음악 크기
   // 인트로의 형님 사진 — 사진을 site/img/ 에 넣고 'img/파일이름.jpg' 로 적으면 빈 틀 대신 나옵니다.
-  HOST_PHOTO: '',
+  HOST_PHOTO: 'img/host.jpg',   // 11/27 형님 사진(위치 정보 등 사진 속 기록은 지우고 720px로 줄임)
   // 주소에 ?intro= 값이 없을 때의 나레이션 언어 ('vi' = 베트남어 소리 + 한국어 자막, 'ko' = 반대)
   DEFAULT_INTRO: 'vi'
 };
