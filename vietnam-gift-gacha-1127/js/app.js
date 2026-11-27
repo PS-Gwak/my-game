@@ -10,7 +10,7 @@
   var subLang = introLang === 'vi' ? 'ko' : 'vi';
   // 주소 값: ?bonus=scratch (복권 긁기) / ?bonus=shell (삿갓 야바위) / ?bonus=capsule (작은 노란 캡슐 기계)
   var bonusMode = ['scratch', 'shell', 'capsule'].indexOf(qs.get('bonus')) >= 0 ? qs.get('bonus') : (CFG.DEFAULT_BONUS || 'scratch');
-  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus|scratch|scratchhalf|scratchdone|shell|shellmix|shellpick|shellopen (소리 없이 그 장면으로 바로)
+  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus|scratch|scratchhalf|scratchdone|shell|shellmix|shellpick|shellopen|shellmiss|shellmiss2 (소리 없이 그 장면으로 바로)
 
   var state = { muted: false, who: '', prizes: null, round: 'main', done: { main: false, bonus: false }, busy: false };
   var bgm = null, bgmGain = null, narr = new Audio(), introToken = 0;
@@ -310,8 +310,22 @@
   }
 
   // ───────── ⑦ 보너스 B: 논라(삿갓) 야바위 ─────────
-  // 어느 삿갓을 골라도 미리 정해 둔 결과가 나온다(고른 삿갓 밑에 선물이 있거나, 꽝이면 텅 비어 있다).
-  var SH = { slots: [0, 1, 2], busy: false, pick: false, GAP: 114 };
+  // 처음에 선물을 보여 준 삿갓(data-i="1")을 섞는 동안 눈으로 따라가는 놀이다(12-C, 11/28 형님).
+  //   맞히면 → 미리 정해 둔 결과(선물, 꽝이면 텅).
+  //   한 번 틀리면 → 놀리는 멘트 + 한 번 더 기회(틀린 삿갓은 들린 채로 남아 다시 못 고른다).
+  //   두 번 틀리면 → 한 번 더 놀리고 진짜 삿갓을 열어 준다. 결과는 그래도 미리 정해 둔 것(경품이 남지 않게).
+  var SH = { slots: [0, 1, 2], busy: false, pick: false, misses: 0, GAP: 114 };
+  var TAUNT = {
+    miss1: ['눈은 장식이에요? 👀', '거기 아닌데? ㅋㅋㅋ', '야바위꾼이 웃고 있다 ㅋ', '베트남 가면 지갑 털리겠네 ㅋㅋ', '그것도 못 맞혀? ㅋ'],
+    miss2: ['두 번이나?! 🙄 불쌍해서 열어 줌', '야바위꾼도 안쓰러워함 ㅋㅋ', '눈 검사 한번 받아 봐요 👓'],
+    miss2kk: ['두 번 다 틀림 ㅋㅋ 근데 어차피…', '틀린 김에 정답도 보여 줌 ㅋ'],
+    late: '겨우 찾았네 🙄', lateKk: '겨우 찾았는데… 텅?! ㅋㅋ'
+  };
+  function pickLine(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function taunt(text) {
+    var t = $('sh-taunt'); t.textContent = text; t.hidden = false;
+    t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+  }
   function hats() { return Array.prototype.slice.call(document.querySelectorAll('#sh-table .hat')); }
   function placeHats(ms) {
     hats().forEach(function (h) {
@@ -321,8 +335,9 @@
   }
   function enterShell() {
     FX.stop(); state.round = 'bonus';
-    SH.slots = [0, 1, 2]; SH.busy = false; SH.pick = false;
+    SH.slots = [0, 1, 2]; SH.busy = false; SH.pick = false; SH.misses = 0;
     hats().forEach(function (h) { h.className = 'hat'; });
+    $('sh-taunt').hidden = true;
     $('sh-table').classList.remove('pick');
     var w = $('sh-table').querySelector('.sh-woosh'); if (w) w.remove();
     placeHats(0);
@@ -357,15 +372,37 @@
     hats().forEach(function (h) { h.classList.remove('arc-up', 'arc-down'); });
     $('sh-title').textContent = '어디 있게? 👇'; $('sh-table').classList.add('pick'); SFX.ask();
   }
-  function pickHat(h) {
-    if (!SH.pick) return;
-    SH.pick = false;
-    var kk = state.prizes.bonus.kkwang;
-    h.classList.add(kk ? 'empty' : 'has', 'up');
-    $('sh-title').textContent = kk ? '어…? 텅?!' : '찾았다!!';
+  function openReal(kk) {   // 진짜 삿갓(선물을 보여 줬던 것)을 들어 결과를 보여 준다
+    hats()[1].classList.add(kk ? 'empty' : 'has', 'up');
     if (!kk) SFX.pop(); else SFX.thunk();
-    if (debug === 'shellopen') return;   // 검사 사진용: 삿갓을 든 모습에서 멈춘다
+  }
+  function toResult() {
+    if (/^shell(open|miss)/.test(debug || '')) return;   // 검사 사진용: 삿갓을 든 모습에서 멈춘다
     setTimeout(function () { state.done.bonus = true; showResult('bonus', false, true); }, 1300);
+  }
+  function pickHat(h) {
+    if (!SH.pick || h.classList.contains('up')) return;   // 이미 들린(틀린) 삿갓은 다시 못 고른다
+    SH.pick = false; $('sh-table').classList.remove('pick');   // 고르는 동안만 삿갓이 흔들린다(못 누를 때는 멈춤)
+    var kk = state.prizes.bonus.kkwang;
+    if (+h.dataset.i === 1) {                 // 맞혔다
+      openReal(kk);
+      $('sh-title').textContent = SH.misses ? '흥!' : (kk ? '어…? 텅?!' : '찾았다!!');
+      if (SH.misses) taunt(kk ? TAUNT.lateKk : TAUNT.late);
+      toResult();
+      return;
+    }
+    SH.misses++;                              // 틀렸다 — 고른 삿갓은 텅 빈 채로 들어 둔다
+    h.classList.add('empty', 'up'); SFX.taunt();
+    if (SH.misses === 1) {
+      $('sh-title').textContent = '땡~!! 😝';
+      taunt(pickLine(TAUNT.miss1) + ' 한 번만 더!');
+      if (debug === 'shellmiss') return;
+      setTimeout(function () { if (SH.misses !== 1) return; $('sh-title').textContent = '진짜 어디? 👇'; $('sh-table').classList.add('pick'); SH.pick = true; SFX.ask(); }, 1400);
+      return;
+    }
+    $('sh-title').textContent = '또 땡!! 🤣';
+    taunt(pickLine(kk ? TAUNT.miss2kk : TAUNT.miss2));
+    setTimeout(function () { openReal(kk); toResult(); }, 1100);
   }
   $('btn-shuffle').addEventListener('click', shuffleHats);
   hats().forEach(function (h) { h.addEventListener('click', function () { pickHat(h); }); });
@@ -407,7 +444,15 @@
       }
     }
     else if (debug === 'shellpick') { show('s-form'); if (submitName()) { enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; askPick(); } }
-    else if (debug === 'shellopen') { show('s-form'); if (submitName()) { enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; SH.pick = true; pickHat(hats()[+(qs.get('hat') || 2)]); } }
+    else if (debug === 'shellopen') { show('s-form'); if (submitName()) { enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; SH.pick = true; pickHat(hats()[+(qs.get('hat') || 1)]); } }
+    else if (debug === 'shellmiss' || debug === 'shellmiss2') {   // 한 번 틀린 모습 / 두 번 틀린 모습
+      show('s-form');
+      if (submitName()) {
+        enterShell(); hats()[1].classList.remove('has', 'up'); $('btn-shuffle').hidden = true; $('sh-table').classList.add('pick');
+        SH.pick = true; pickHat(hats()[0]);
+        if (debug === 'shellmiss2') { SH.pick = true; pickHat(hats()[2]); }
+      }
+    }
     else if (debug === 'bonus') { show('s-form'); if (submitName()) { state.done.main = state.done.bonus = true; showResult('bonus', true, false); } }
   }
 })();

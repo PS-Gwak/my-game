@@ -138,6 +138,17 @@
       });
     },
 
+    // 삿갓을 틀렸을 때 놀리는 「얼레리 꼴레리」 (솔-미-라-솔-미)
+    taunt: function () {
+      if (!ensure()) return;
+      var t = ctx.currentTime + 0.05;
+      [[784, 0.2], [659, 0.14], [880, 0.14], [784, 0.2], [659, 0.32]].forEach(function (n, i, all) {
+        var at = t; for (var k = 0; k < i; k++) at += all[k][1] + 0.03;
+        tone('square', n[0], n[0], at, n[1], 0.1, 2600);
+        tone('triangle', n[0] / 2, n[0] / 2, at, n[1], 0.12);
+      });
+    },
+
     // 명단에 없을 때 「삐빅」
     buzz: function () {
       if (!ensure()) return;
