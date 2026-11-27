@@ -21,7 +21,12 @@
 
   // ───────── 소리 ─────────
   function startBgm() {
-    if (bgm || debug) return;
+    if (debug) return;
+    if (bgm) {   // 11/27: 이미 만들어 뒀는데 폰이 막아 멈춰 있으면, 이번 터치에서 다시 틀기
+      if (bgmGain && bgmGain.context.state !== 'running') bgmGain.context.resume();
+      if (bgm.paused) { var p0 = bgm.play(); if (p0 && p0.catch) p0.catch(function () {}); }
+      return;
+    }
     bgm = new Audio(CFG.BGM);
     bgm.loop = true; bgm.muted = state.muted; bgm.volume = CFG.BGM_VOLUME;
     // 아이폰은 음악 크기 조절(volume)이 안 먹어서, 인터넷 주소로 열렸을 때는 WebAudio 볼륨 손잡이를 거치게 한다.
@@ -91,11 +96,14 @@
     var b = $('btn-intro'); b.textContent = '다음 ▶'; b.classList.add('ghost'); b.classList.remove('go');
     setTimeout(function () { playLine(0, token); }, 700);
   }
-  // 표지의 「소리 켜기」: 누르는 순간부터 음악이 흐르고, 「시작」을 눌러도 처음부터 다시 틀지 않는다(startBgm 은 한 번만 켠다).
-  $('btn-sound').addEventListener('click', function () {
-    SFX.unlock(); if (state.muted) setMuted(false); SFX.tap(); startBgm();
-    var b = $('btn-sound'); b.textContent = '🎵 소리 켜짐!'; b.classList.add('on');
-  });
+  // 11/27 형님: 「소리 켜기」 버튼은 없애고 처음부터 음악이 저절로.
+  //   열자마자 틀어 본다(PC 등 허락된 곳은 바로 나옴). 폰처럼 막히면 화면 어디든 첫 터치 순간에 바로 튼다 — 같은 음악이 끊김 없이 이어짐.
+  startBgm();
+  function firstTouch() {
+    SFX.unlock(); startBgm();
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, firstTouch, true); });
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, firstTouch, true); });
   $('btn-start').addEventListener('click', function () {
     SFX.unlock(); SFX.tap(); startBgm(); startIntro();
   });
@@ -112,9 +120,12 @@
   // ───────── ③ 이름 ─────────
   function submitName() {
     var sung = $('in-sung').value, name = $('in-name').value;
-    var found = Lookup.normalizeName(sung + name) ? Lookup.findPrizes(DATA, sung, name) : null;
+    var hasName = !!Lookup.normalizeName(sung + name);
+    // 11/27 형님: 아무 이름이나 적어도 되게 — 명단에 있으면 미리 정한 결과, 없으면 이름으로 정해지는 결과(같은 이름 = 같은 결과, 명단 밖끼리는 겹칠 수 있음)
+    var found = hasName ? (Lookup.findPrizes(DATA, sung, name) || (CFG.ANY_NAME ? Lookup.anyNamePrizes(DATA, sung, name) : null)) : null;
     if (!found) {
       var err = $('form-err'); err.hidden = false;
+      err.innerHTML = hasName ? '🙅 명단에 없어요<small>KHÔNG CÓ TÊN!</small>' : '✍️ 이름을 써 주세요<small>VIẾT TÊN NHÉ!</small>';
       err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake');
       SFX.buzz(); return false;
     }

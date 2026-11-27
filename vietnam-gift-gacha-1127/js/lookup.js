@@ -39,7 +39,17 @@
     return { main: prizeOf(data, pair[0]), bonus: prizeOf(data, pair[1]) };
   }
 
-  var api = { normalizeName: normalizeName, nameKey: nameKey, findPrizes: findPrizes, KKWANG: KKWANG };
+  // 11/27 형님 「아무 이름이나」: 명단에 없는 이름은 이름 암호 숫자로 경품을 고른다(같은 이름 = 늘 같은 결과).
+  //   주의: 명단 밖 이름끼리는 같은 경품이 겹칠 수 있다(서버가 없어서 「이미 나간 것」을 모름).
+  var MAIN_POOL = ['tee-saigon-grey', 'tee-phuquoc-grey', 'tee-phuquoc-black', 'bag-beach', 'bag-xinchao', 'bag-xinchao', 'pouch-pig', 'pouch-seal'];
+  var BONUS_POOL = ['key-banhmi-cart', 'key-banhmi-metal', 'key-coconut', 'key-coconut', 'strap-cat', 'key-knit-cat', 'cap-star', KKWANG];
+  function anyNamePrizes(data, sung, name) {
+    var k = nameKey(String(sung || '') + String(name || ''));
+    var a = parseInt(k.slice(0, 7), 16), b = parseInt(k.slice(7), 16);
+    return { main: prizeOf(data, MAIN_POOL[a % MAIN_POOL.length]), bonus: prizeOf(data, BONUS_POOL[b % BONUS_POOL.length]), anyName: true };
+  }
+
+  var api = { normalizeName: normalizeName, nameKey: nameKey, findPrizes: findPrizes, anyNamePrizes: anyNamePrizes, MAIN_POOL: MAIN_POOL, BONUS_POOL: BONUS_POOL, KKWANG: KKWANG };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GachaLookup = api;
 })(typeof window !== 'undefined' ? window : globalThis);
