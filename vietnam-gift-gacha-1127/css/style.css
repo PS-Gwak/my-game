@@ -206,3 +206,41 @@ h2 b { color: var(--yel); }
 body.debug .screen.on { animation: none; }
 
 .talk, .sub, .prize-name, h1, h2 { text-wrap: balance; }
+
+/* ───── 2판: 보너스 뽑기 + 꽝 ───── */
+/* 보너스 기계: 몸통을 청록으로 바꿔 메인(빨강)과 한눈에 구별 */
+#machine .body { transition: fill .3s; }
+#s-machine.bonus #machine .body { fill: #0a9a8a; }
+#s-machine.bonus #machine .price { fill: #fff; }
+#s-machine.bonus #btn-crank { background: #fff; }
+/* 보너스 캡슐은 작다 */
+#drop.bonus #dropcap { width: 150px; height: 150px; margin: -75px 0 0 -75px; }
+#drop.bonus .hint { top: calc(44% + 104px); }
+
+.badge {
+  padding: 4px 16px; background: #0a9a8a; color: #fff; border: 3px solid var(--red-d); border-radius: 999px;
+  font-size: 20px; font-weight: 900; letter-spacing: 1px; transform: rotate(-2deg);
+}
+.badge[hidden], .kk-art[hidden], .big-btn[hidden], .prize-card[hidden] { display: none; }
+#s-result .big-btn { margin-top: 10px; min-width: 0; padding: 12px 26px; font-size: 28px; }
+#s-result .big-btn.ghost { font-size: 22px; padding: 10px 20px; animation: none; }
+#s-result.has-btn .prize-card { width: min(70vw, 262px); height: min(70vw, 262px); }
+#s-result.has-btn .congrats { font-size: 52px; }
+
+/* 꽝 */
+.kk-art svg { display: block; width: 100%; }
+.kk-art { width: min(80vw, 300px); filter: drop-shadow(0 12px 10px #0007); animation: kk-bob 1.4s ease-in-out infinite; }
+.kk-art .kk-tung { font-family: var(--font); font-size: 34px; font-weight: 900; fill: #fff; stroke: var(--red-d); stroke-width: 1.5; }
+@keyframes kk-bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
+#s-result.kkwang .congrats { font-size: 96px; color: #fff; text-shadow: 0 6px 0 var(--red-d), 0 0 0 #000; transform: rotate(-6deg); animation: shake .5s 2; }
+#s-result.kkwang .congrats-ko { color: var(--yel); }
+body.debug .kk-art, body.debug .congrats, body.debug .big-btn.go { animation: none; }
+@media (max-height: 700px) {
+  #s-result { gap: 4px; padding-top: 50px; }
+  #s-result.has-btn .prize-card { width: min(50vw, 180px); height: min(50vw, 180px); margin-top: 2px; padding: 6px; }
+  #s-result.has-btn .congrats { font-size: 38px; } #s-result .congrats-ko { font-size: 26px; }
+  #s-result .prize-name { font-size: 21px; margin-top: 10px; padding: 6px 12px; } #s-result .prize-owner { font-size: 20px; margin-top: 4px; }
+  #s-result .big-btn { font-size: 23px; padding: 9px 20px; margin-top: 6px; } .stamp { font-size: 12px; right: -10px; bottom: -10px; }
+  .badge { font-size: 16px; }
+  .kk-art { width: min(56vw, 200px); } #s-result.kkwang .congrats { font-size: 70px; }
+}

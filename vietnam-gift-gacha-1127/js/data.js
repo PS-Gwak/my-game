@@ -1,5 +1,6 @@
 // tools/assign.py 가 만든 파일입니다. 손으로 고치지 마세요.
-// lookup = 이름을 암호 숫자로 바꾼 것 → 경품 번호. 이름과 그룹은 여기에 들어 있지 않습니다.
+// lookup = 이름을 암호 숫자로 바꾼 것 → [메인 경품 번호, 보너스 경품 번호]. kkwang = 꽝.
+// 이름과 그룹은 여기에 들어 있지 않습니다.
 window.GACHA_DATA = {
   "prizes": {
     "bag-beach": {
@@ -38,6 +39,10 @@ window.GACHA_DATA = {
       "name": "사료 포대 파우치 (물개 · S)",
       "img": "img/pouch-seal.jpg"
     },
+    "strap-cat": {
+      "name": "고양이 스트랩",
+      "img": "img/strap-cat.jpg"
+    },
     "tee-phuquoc-black": {
       "name": "PHU QUOC 스누피 티셔츠 (검정 · 2XL)",
       "img": "img/tee-phuquoc-black.jpg"
@@ -45,20 +50,44 @@ window.GACHA_DATA = {
     "tee-phuquoc-grey": {
       "name": "PHU QUOC 스누피 티셔츠 (회색)",
       "img": "img/tee-phuquoc-grey.jpg"
+    },
+    "tee-saigon-grey": {
+      "name": "SAIGON 스누피 티셔츠 (회색 · 3XL)",
+      "img": "img/tee-saigon-grey.jpg"
     }
   },
   "lookup": {
-    "049d8fa67ac7f2": "key-knit-cat",
-    "04bdf5450cea3b": "tee-phuquoc-black",
-    "053c45068242bc": "key-banhmi-cart",
-    "08e4593e51e3a4": "bag-xinchao",
-    "09188fba9281ae": "bag-beach",
-    "0a6065ccc092bb": "key-banhmi-metal",
-    "0ce33e19ef01dc": "pouch-seal",
-    "0dc606a9673269": "pouch-pig",
-    "1216d832a1ca13": "key-coconut",
-    "122606832bf47c": "tee-phuquoc-grey",
-    "151a592752e430": "bag-xinchao",
-    "1d84caaf47a2b4": "cap-star"
+    "049d8fa67ac7f2": [
+      "pouch-seal",
+      "strap-cat"
+    ],
+    "04bdf5450cea3b": [
+      "tee-phuquoc-black",
+      "key-banhmi-metal"
+    ],
+    "053c45068242bc": [
+      "bag-beach",
+      "key-banhmi-cart"
+    ],
+    "08e4593e51e3a4": [
+      "bag-xinchao",
+      "key-knit-cat"
+    ],
+    "09188fba9281ae": [
+      "pouch-pig",
+      "key-coconut"
+    ],
+    "122606832bf47c": [
+      "tee-phuquoc-grey",
+      "key-coconut"
+    ],
+    "151a592752e430": [
+      "tee-saigon-grey",
+      "kkwang"
+    ],
+    "1d84caaf47a2b4": [
+      "bag-xinchao",
+      "cap-star"
+    ]
   }
 };

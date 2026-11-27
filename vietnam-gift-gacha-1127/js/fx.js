@@ -1,7 +1,7 @@
 // 축하 연출 — 폭죽 · 색종이 · 동(VND) 지폐 흩날림. 전부 캔버스(투명 도화지)에 직접 그린다.
 // 지폐는 실제 지폐 그림이 아니라 만화풍으로 그린 가짜다.
 (function () {
-  var canvas, g, W = 0, H = 0, dpr = 1, running = false, parts = [], timers = [], last = 0;
+  var canvas, g, W = 0, H = 0, dpr = 1, running = false, parts = [], timers = [], last = 0, hooked = false;
   var COLORS = ['#FFDD00', '#DA251D', '#ffffff', '#19b6a4', '#ff7eb6', '#ff9d1c'];
   var BILLS = [
     { bg: '#5fc7b8', ink: '#0d5d54', txt: '500K' },
@@ -88,8 +88,9 @@
   var FX = {
     // 축하 시작: 처음 몇 초는 폭죽을 몰아 쏘고, 그 뒤로는 지폐만 잔잔히 계속 내린다.
     celebrate: function () {
+      FX.stop();
       canvas = document.getElementById('fx'); g = canvas.getContext('2d');
-      resize(); window.addEventListener('resize', resize);
+      resize(); if (!hooked) { hooked = true; window.addEventListener('resize', resize); }
       running = true; last = performance.now();
       var shots = 0;
       burst(W * 0.5, H * 0.25); addConfetti(70);
@@ -100,9 +101,14 @@
       timers.push(setInterval(function () { if (parts.length < 40) addBill(); }, 520));
       requestAnimationFrame(frame);
     },
+    // 멈추고 치우기 (다음 뽑기로 넘어갈 때 · 꽝일 때)
+    stop: function () {
+      timers.forEach(clearInterval); timers = []; parts = []; running = false;
+      if (g) g.clearRect(0, 0, W, H);
+    },
     // 검사용: 한 장면을 미리 그려 둔다 (사진 찍을 때 빈 화면이 안 나오게)
     still: function () {
-      canvas = document.getElementById('fx'); g = canvas.getContext('2d'); resize();
+      FX.stop(); canvas = document.getElementById('fx'); g = canvas.getContext('2d'); resize();
       for (var i = 0; i < 10; i++) { addBill(); var b = parts[parts.length - 1]; b.y = Math.random() * H; b.x = i % 2 ? Math.random() * W * 0.16 : W - Math.random() * W * 0.16; }
       addConfetti(36); parts.forEach(function (p) { if (p.k === 'conf') p.y = Math.random() * H; });
       running = true; last = performance.now(); frame(last); running = false;

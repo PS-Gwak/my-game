@@ -107,6 +107,15 @@
       noise(t, 0.5, 0.35, 700 + Math.random() * 900, 0.5);
     },
 
+    // 꽝일 때 「뿌~ 뿌~ 뿌우우」 (힘 빠지는 나팔)
+    womp: function () {
+      if (!ensure()) return;
+      var t = ctx.currentTime + 0.12;
+      [[311, 294, 0.3], [277, 262, 0.3], [247, 147, 0.9]].forEach(function (n, i) {
+        tone('sawtooth', n[0], n[1], t + i * 0.36, n[2], 0.2, 900);
+      });
+    },
+
     // 명단에 없을 때 「삐빅」
     buzz: function () {
       if (!ensure()) return;

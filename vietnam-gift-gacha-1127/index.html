@@ -78,20 +78,20 @@
 
     <!-- ④ 가차 기계 -->
     <section id="s-machine" class="screen">
-      <h2 id="machine-title"><b></b> 님 차례!</h2>
+      <h2 id="machine-title"><b></b> <span>님 차례!</span></h2>
       <svg id="machine" viewBox="0 0 320 452" role="img" aria-label="가차 기계">
         <!-- 삿갓(논라) 지붕 + 간판 -->
         <polygon points="160,2 232,40 88,40" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="3" stroke-linejoin="round"/>
         <path d="M160 2 L136 40 M160 2 L184 40 M160 2 L112 40 M160 2 L208 40" stroke="#8a6a2a" stroke-width="1.5"/>
         <rect x="26" y="38" width="268" height="40" rx="10" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
-        <text x="160" y="67" text-anchor="middle" class="sign">GACHA VIỆT NAM</text>
+        <text id="sign-text" x="160" y="67" text-anchor="middle" class="sign">GACHA VIỆT NAM</text>
         <!-- 유리 통 -->
         <rect x="30" y="78" width="260" height="196" rx="22" fill="#7d0f0b"/>
         <rect x="40" y="86" width="240" height="180" rx="16" fill="#d9f4ff"/>
         <g id="caps"></g>
         <path d="M54 100 Q54 96 60 96 L120 96 L70 250 L54 250 Z" fill="#fff" opacity=".35"/>
         <!-- 몸통 -->
-        <rect x="18" y="270" width="284" height="160" rx="18" fill="#DA251D" stroke="#7d0f0b" stroke-width="4"/>
+        <rect class="body" x="18" y="270" width="284" height="160" rx="18" fill="#DA251D" stroke="#7d0f0b" stroke-width="4"/>
         <rect x="18" y="270" width="284" height="18" fill="#FFDD00" stroke="#7d0f0b" stroke-width="4"/>
         <text x="160" y="418" text-anchor="middle" class="price">0 ₫ · MIỄN PHÍ · 공짜</text>
         <!-- 손잡이 -->
@@ -110,16 +110,39 @@
       <button id="btn-crank" class="big-btn" type="button">돌려 돌려! 🛵</button>
     </section>
 
-    <!-- ⑤ 결과 -->
+    <!-- ⑤ 결과 (메인 · 보너스 · 꽝이 같은 화면을 나눠 쓴다) -->
     <section id="s-result" class="screen">
-      <p class="congrats">Chúc mừng!</p>
-      <p class="congrats-ko">축하합니다!</p>
-      <div class="prize-card">
+      <p id="round-badge" class="badge" hidden>★ BONUS · 보너스 ★</p>
+      <p id="congrats" class="congrats">Chúc mừng!</p>
+      <p id="congrats-ko" class="congrats-ko">축하합니다!</p>
+      <div id="prize-card" class="prize-card">
         <img id="prize-img" alt="">
         <div class="stamp">ĐÃ BỐC<br>뽑기 완료</div>
       </div>
+      <!-- 꽝 그림: 텅 빈 노란 캡슐에서 삿갓 쓴 친구가 메롱 (직접 그린 그림) -->
+      <div id="kk-art" class="kk-art" hidden><svg viewBox="0 0 300 250" role="img" aria-label="꽝">
+        <g transform="translate(238 62) rotate(32)">
+          <path d="M-62 0 A62 62 0 0 1 62 0 Z" fill="#FFDD00" stroke="#a87200" stroke-width="4"/>
+          <ellipse cx="-22" cy="-34" rx="12" ry="6" fill="#fff" opacity=".6" transform="rotate(-30 -22 -34)"/>
+        </g>
+        <text x="52" y="64" class="kk-tung" transform="rotate(-14 52 64)">텅~</text>
+        <circle cx="150" cy="128" r="48" fill="#ffe2bd" stroke="#7d0f0b" stroke-width="4"/>
+        <polygon points="150,44 222,100 78,100" fill="#f3d9a0" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M150 44 L126 100 M150 44 L174 100" stroke="#8a6a2a" stroke-width="2"/>
+        <path d="M124 124 q9 -11 18 0 M158 124 q9 -11 18 0" fill="none" stroke="#7d0f0b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M130 142 q20 22 40 0 Z" fill="#7d0f0b"/>
+        <path d="M141 150 h18 v12 a9 9 0 0 1 -18 0 Z" fill="#ff7b8f" stroke="#7d0f0b" stroke-width="2.5"/>
+        <path d="M66 168 A84 84 0 0 0 234 168 Z" fill="#FFDD00" stroke="#a87200" stroke-width="4"/>
+        <path d="M66 168 A84 84 0 0 0 234 168 Q150 190 66 168 Z" fill="#f0c400"/>
+        <polygon fill="#DA251D" transform="translate(150 212) scale(1.9)"
+          points="0,-10 2.25,-3.09 9.51,-3.09 3.63,1.18 5.88,8.09 0,3.82 -5.88,8.09 -3.63,1.18 -9.51,-3.09 -2.25,-3.09"/>
+        <circle cx="92" cy="168" r="13" fill="#ffe2bd" stroke="#7d0f0b" stroke-width="4"/>
+        <circle cx="208" cy="168" r="13" fill="#ffe2bd" stroke="#7d0f0b" stroke-width="4"/>
+      </svg></div>
       <p id="prize-name" class="prize-name"></p>
       <p id="prize-owner" class="prize-owner"></p>
+      <button id="btn-bonus" class="big-btn go" type="button">🎁 보너스 뽑기!</button>
+      <button id="btn-back" class="big-btn ghost" type="button" hidden>◀ 메인 선물 보기</button>
     </section>
   </main>
 

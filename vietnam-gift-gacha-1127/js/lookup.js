@@ -25,15 +25,21 @@
     return ('00000000000000' + n.toString(16)).slice(-14);
   }
 
-  // 성 + 이름 → 경품 { id, name, img } 또는 null(명단에 없음)
-  function findPrize(data, sung, name) {
-    var id = data.lookup[nameKey(String(sung || '') + String(name || ''))];
-    if (!id) return null;
-    var p = data.prizes[id];
-    return { id: id, name: p.name, img: p.img };
+  var KKWANG = 'kkwang';   // 꽝(경품 없음)을 뜻하는 번호
+
+  function prizeOf(data, id) {
+    if (id === KKWANG || !data.prizes[id]) return { id: KKWANG, kkwang: true, name: '꽝', img: '' };
+    return { id: id, kkwang: false, name: data.prizes[id].name, img: data.prizes[id].img };
   }
 
-  var api = { normalizeName: normalizeName, nameKey: nameKey, findPrize: findPrize };
+  // 성 + 이름 → { main: 메인 경품, bonus: 보너스 경품 } 또는 null(명단에 없음)
+  function findPrizes(data, sung, name) {
+    var pair = data.lookup[nameKey(String(sung || '') + String(name || ''))];
+    if (!pair) return null;
+    return { main: prizeOf(data, pair[0]), bonus: prizeOf(data, pair[1]) };
+  }
+
+  var api = { normalizeName: normalizeName, nameKey: nameKey, findPrizes: findPrizes, KKWANG: KKWANG };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GachaLookup = api;
 })(typeof window !== 'undefined' ? window : globalThis);

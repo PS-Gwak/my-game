@@ -1,4 +1,4 @@
-// 화면 흐름: ① 표지 → ② 인트로(편지) → ③ 이름 → ④ 가차 기계 → ⑤ 결과
+// 화면 흐름: ① 표지 → ② 인트로(편지) → ③ 이름 → ④ 메인 뽑기 → ⑤ 메인 결과 → ④' 보너스 뽑기 → ⑤' 보너스 결과(또는 꽝)
 (function () {
   var CFG = window.GACHA_CONFIG, DATA = window.GACHA_DATA, LETTER = window.GACHA_LETTER;
   var SFX = window.SFX, FX = window.FX, Lookup = window.GachaLookup;
@@ -8,9 +8,9 @@
   // 주소 값: ?intro=vi (베트남어 소리 + 한국어 자막) / ?intro=ko (한국어 소리 + 베트남어 자막)
   var introLang = qs.get('intro') === 'ko' ? 'ko' : qs.get('intro') === 'vi' ? 'vi' : CFG.DEFAULT_INTRO;
   var subLang = introLang === 'vi' ? 'ko' : 'vi';
-  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result (소리 없이 그 장면으로 바로)
+  var debug = qs.get('debug');      // 검사용: ?debug=intro|form|nolist|machine|drop|result|bonusmachine|bonusdrop|bonus (소리 없이 그 장면으로 바로)
 
-  var state = { muted: false, who: '', prize: null, busy: false };
+  var state = { muted: false, who: '', prizes: null, round: 'main', done: { main: false, bonus: false }, busy: false };
   var bgm = null, bgmGain = null, narr = new Audio(), introToken = 0;
 
   function show(id) {
@@ -105,36 +105,52 @@
   // ───────── ③ 이름 ─────────
   function submitName() {
     var sung = $('in-sung').value, name = $('in-name').value;
-    var prize = Lookup.normalizeName(sung + name) ? Lookup.findPrize(DATA, sung, name) : null;
-    if (!prize) {
+    var found = Lookup.normalizeName(sung + name) ? Lookup.findPrizes(DATA, sung, name) : null;
+    if (!found) {
       var err = $('form-err'); err.hidden = false;
       err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake');
       SFX.buzz(); return false;
     }
     $('form-err').hidden = true;
-    state.prize = prize; state.who = (sung + name).replace(/\s+/g, '');
-    new Image().src = prize.img;       // 결과 사진을 미리 받아 둔다
+    state.prizes = found; state.who = (sung + name).replace(/\s+/g, '');
+    state.done = { main: false, bonus: false };
+    [found.main, found.bonus].forEach(function (p) { if (p.img) new Image().src = p.img; });   // 결과 사진을 미리 받아 둔다
     document.activeElement && document.activeElement.blur();
-    $('machine-title').querySelector('b').textContent = state.who;
-    SFX.tap(); show('s-machine'); return true;
+    SFX.tap(); enterMachine('main'); return true;
   }
   $('name-form').addEventListener('submit', function (e) { e.preventDefault(); submitName(); });
   $('in-sung').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('in-name').focus(); } });
 
-  // ───────── ④ 가차 기계 ─────────
-  function buildCapsules() {
+  // ───────── ④ 가차 기계 (메인 = 빨간 국기 캡슐 / 보너스 = 작은 노란 캡슐) ─────────
+  function buildCapsules(bonus) {
     var spots = [[64, 240], [112, 242], [160, 240], [208, 242], [256, 240], [88, 200], [136, 202], [186, 200], [234, 202], [112, 162], [162, 164], [210, 162], [138, 126], [186, 126]];
-    var html = '';
+    if (bonus) spots = [[60, 244], [98, 246], [136, 244], [174, 246], [212, 244], [250, 246], [79, 212], [117, 214], [155, 212], [193, 214], [231, 212], [98, 180], [136, 182], [174, 180], [212, 182], [136, 150], [174, 150]];
+    var size = bonus ? 40 : 50, html = '';
     spots.forEach(function (s, i) {
-      var rot = (i * 67) % 360, yellow = i === 3 || i === 7 || i === 10;
+      var rot = (i * 67) % 360, yellow = bonus || i === 3 || i === 7 || i === 10;
       html += '<g transform="translate(' + s[0] + ' ' + s[1] + ') rotate(' + rot + ')"><g class="capj" style="--jx:' + (3 + (i * 5) % 7) + ';--jy:' + (4 + (i * 3) % 8) +
-        ';animation-delay:-' + ((i * 37) % 22) / 100 + 's"><use href="#' + (yellow ? 'cap-y' : 'cap') + '" x="-25" y="-25" width="50" height="50"/></g></g>';
+        ';animation-delay:-' + ((i * 37) % 22) / 100 + 's"><use href="#' + (yellow ? 'cap-y' : 'cap') + '" x="' + -size / 2 + '" y="' + -size / 2 + '" width="' + size + '" height="' + size + '"/></g></g>';
     });
     $('caps').innerHTML = html;
   }
+  function enterMachine(round) {
+    var bonus = round === 'bonus';
+    state.round = round; state.busy = false; state.canOpen = false;
+    FX.stop();
+    $('s-machine').classList.toggle('bonus', bonus);
+    $('machine-title').querySelector('b').textContent = state.who;
+    $('machine-title').querySelector('span').textContent = bonus ? '님, 한 번 더!' : '님 차례!';
+    $('sign-text').textContent = bonus ? 'BONUS · THÊM QUÀ' : 'GACHA VIỆT NAM';
+    $('btn-crank').disabled = false;
+    $('btn-crank').textContent = bonus ? '보너스 돌려! 🎁' : '돌려 돌려! 🛵';
+    $('handle').classList.remove('turn');
+    buildCapsules(bonus);
+    show('s-machine');
+  }
   function dropCapsule(instant) {
-    var drop = $('drop'), cap = $('dropcap');
-    drop.hidden = false; drop.className = '';
+    var drop = $('drop'), cap = $('dropcap'), bonus = state.round === 'bonus';
+    drop.hidden = false; drop.className = bonus ? 'bonus' : '';
+    cap.querySelectorAll('use').forEach(function (u) { u.setAttribute('href', bonus ? '#cap-y' : '#cap'); });
     var from = $('chute').getBoundingClientRect(), to = cap.getBoundingClientRect();
     var dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
     void drop.offsetWidth; drop.classList.add('lit', 'honk');
@@ -152,9 +168,10 @@
     setTimeout(ready, 1400);   // 움직임 끝 신호가 안 오는 폰을 위한 안전장치
   }
   function crank() {
-    if (state.busy || !state.prize) return;
+    if (state.busy || !state.prizes) return;
     state.busy = true; $('btn-crank').disabled = true;
-    $('handle').classList.add('turn'); $('caps').classList.add('shaking'); $('machine').classList.add('rumble');
+    var h = $('handle'); h.classList.remove('turn'); void h.getBoundingClientRect(); h.classList.add('turn');
+    $('caps').classList.add('shaking'); $('machine').classList.add('rumble');
     SFX.rattle(1.7);
     setTimeout(function () {
       $('caps').classList.remove('shaking'); $('machine').classList.remove('rumble');
@@ -169,23 +186,45 @@
     state.canOpen = false;
     var drop = $('drop'); drop.classList.remove('wait'); drop.classList.add('open');
     SFX.pop();
-    setTimeout(function () { showResult(false); drop.hidden = true; }, 520);
+    var round = state.round;
+    setTimeout(function () { state.done[round] = true; showResult(round, false, true); drop.hidden = true; }, 520);
   }
   $('drop').addEventListener('click', openCapsule);
 
   // ───────── ⑤ 결과 ─────────
-  function showResult(still) {
-    $('prize-img').src = state.prize.img; $('prize-img').alt = state.prize.name;
-    $('prize-name').textContent = state.prize.name;
-    $('prize-owner').innerHTML = '<b></b> 님의 선물 🎁';
+  // round = 'main' | 'bonus',  still = 검사용 멈춘 그림,  fresh = 방금 뽑았는가(축하 소리 · 폭죽을 낼지)
+  function showResult(round, still, fresh) {
+    var prize = state.prizes[round], bonus = round === 'bonus', kk = prize.kkwang;
+    var sec = $('s-result');
+    sec.classList.toggle('kkwang', kk);
+    $('round-badge').hidden = !bonus;
+    $('congrats').textContent = kk ? '꽝!' : 'Chúc mừng!';
+    $('congrats-ko').textContent = kk ? 'Cảm ơn! 고마워~' : '축하합니다!';
+    $('prize-card').hidden = kk; $('kk-art').hidden = !kk;
+    if (!kk) { $('prize-img').src = prize.img; $('prize-img').alt = prize.name; }
+    $('prize-name').textContent = kk ? '캡슐엔 내 마음만 넣었어 💛' : prize.name;
+    $('prize-owner').innerHTML = '<b></b> ' + (kk ? '님, 다음 생에 또 만나요' : bonus ? '님의 보너스 🎁' : '님의 선물 🎁');
     $('prize-owner').querySelector('b').textContent = state.who;
+    // 버튼: 메인 결과 → 보너스 뽑기(이미 뽑았으면 「보너스 보기」) / 보너스 결과 → 메인 선물 다시 보기
+    var bb = $('btn-bonus'), back = $('btn-back');
+    bb.hidden = bonus; back.hidden = !bonus;
+    bb.textContent = state.done.bonus ? '보너스 보기 ▶' : '🎁 보너스 뽑기!';
+    sec.classList.toggle('has-btn', true);
     show('s-result');
-    if (still) FX.still(); else { SFX.fanfare(); FX.celebrate(); }
+    FX.stop();
+    if (still) { if (!kk) FX.still(); }
+    else if (kk) { if (fresh) SFX.womp(); }
+    else if (fresh) { SFX.fanfare(); FX.celebrate(); }
   }
+  $('btn-bonus').addEventListener('click', function () {
+    SFX.tap();
+    if (state.done.bonus) showResult('bonus', false, false); else enterMachine('bonus');
+  });
+  $('btn-back').addEventListener('click', function () { SFX.tap(); showResult('main', false, false); });
 
   // ───────── 시작 ─────────
   if (debug) { SFX.disable(); document.body.classList.add('debug'); }
-  setupIntro(); buildCapsules();
+  setupIntro(); buildCapsules(false);
 
   // 검사용 지름길 (사진 찍기 · 눈으로 확인). 소리는 내지 않는다.
   if (debug) {
@@ -198,6 +237,9 @@
     else if (debug === 'machine') { show('s-form'); submitName(); }
     else if (debug === 'shake') { show('s-form'); submitName(); $('caps').classList.add('shaking'); }
     else if (debug === 'drop') { show('s-form'); if (submitName()) dropCapsule(true); }
-    else if (debug === 'result') { show('s-form'); if (submitName()) showResult(true); }
+    else if (debug === 'result') { show('s-form'); if (submitName()) { state.done.main = true; showResult('main', true, false); } }
+    else if (debug === 'bonusmachine') { show('s-form'); if (submitName()) enterMachine('bonus'); }
+    else if (debug === 'bonusdrop') { show('s-form'); if (submitName()) { enterMachine('bonus'); dropCapsule(true); } }
+    else if (debug === 'bonus') { show('s-form'); if (submitName()) { state.done.main = state.done.bonus = true; showResult('bonus', true, false); } }
   }
 })();
